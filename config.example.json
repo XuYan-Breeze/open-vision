@@ -1,0 +1,92 @@
+{
+  "default_model": "minicpm",
+  "output_format": "text",
+  "show_usage": false,
+  "pdf": {
+    "dpi": 150,
+    "max_pages": 10
+  },
+  "minicpm": {
+    "api_key": "your-minicpm-api-key",
+    "model": "MiniCPM-V-4.6-Thinking",
+    "base_url": "https://api.modelbest.cn/v1",
+    "temperature": 0.8,
+    "max_tokens": 4096,
+    "top_p": 0.9,
+    "stream": false,
+    "timeout": 120,
+    "vision": true
+  },
+  "nvidia": {
+    "api_key": "your-nvidia-api-key",
+    "model": "moonshotai/kimi-k2.6",
+    "base_url": "https://integrate.api.nvidia.com/v1",
+    "temperature": 0.8,
+    "max_tokens": 4096,
+    "top_p": 0.9,
+    "stream": false,
+    "timeout": 120,
+    "extra_body": {
+      "thinking": { "type": "enabled" }
+    },
+    "vision": true
+  },
+  "zhipu": {
+    "api_key": "your-zhipu-api-key",
+    "model": "glm-4.6v-flash",
+    "base_url": "https://open.bigmodel.cn/api/paas/v4",
+    "temperature": 0.8,
+    "max_tokens": 4096,
+    "top_p": 0.9,
+    "stream": false,
+    "timeout": 120,
+    "extra_body": {
+      "thinking": { "type": "enabled" }
+    },
+    "vision": true
+  },
+  "qwen": {
+    "api_key": "your-qwen-api-key",
+    "model": "qwen3-vl-plus",
+    "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "temperature": 0.8,
+    "max_tokens": 4096,
+    "top_p": 0.9,
+    "stream": false,
+    "timeout": 120,
+    "vision": true
+  },
+  "kimi": {
+    "api_key": "your-moonshot-api-key",
+    "model": "kimi-vl-thinking",
+    "base_url": "https://api.moonshot.cn/v1",
+    "temperature": 1,
+    "max_tokens": 4096,
+    "top_p": 0.9,
+    "stream": false,
+    "timeout": 120,
+    "vision": true
+  },
+  "doubao": {
+    "api_key": "your-volces-api-key",
+    "model": "doubao-seed-1-6-vision",
+    "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+    "temperature": 0.7,
+    "max_tokens": 4096,
+    "top_p": 0.9,
+    "stream": false,
+    "timeout": 120,
+    "vision": true
+  },
+  "vllm-local": {
+    "api_key": "no-key-needed",
+    "model": "kimi-k2.6",
+    "base_url": "http://localhost:8000/v1",
+    "temperature": 1,
+    "max_tokens": 4096,
+    "top_p": 0.9,
+    "stream": false,
+    "timeout": 120,
+    "vision": true
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "default_model": "kimi-k2.6",
+  "output_format": "text",
+  "show_usage": false,
+  "pdf": {
+    "dpi": 150,
+    "max_pages": 10
+  },
+  "kimi-k2.6": {
+    "api_key": "your-api-key",
+    "model": "kimi-k2.6",
+    "base_url": "http://your-vllm-server:8000/v1",
+    "temperature": 1,
+    "max_tokens": 4096,
+    "top_p": 0.9,
+    "stream": false,
+    "vision": true
+  },
+  "zhipu": {
+    "api_key": "your-zhipu-api-key",
+    "model": "glm-4.6v-flash",
+    "base_url": "https://open.bigmodel.cn/api/paas/v4",
+    "temperature": 0.8,
+    "max_tokens": 4096,
+    "top_p": 0.9,
+    "stream": false,
+    "extra_body": {
+      "thinking": { "type": "enabled" }
+    },
+    "vision": true
+  },
+  "qwen": {
+    "api_key": "your-qwen-api-key",
+    "model": "qwen3-vl-plus",
+    "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "temperature": 0.8,
+    "max_tokens": 4096,
+    "top_p": 0.9,
+    "stream": false,
+    "vision": true
+  }
+}

@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.env
+config.json
+*.pdf
+.idea/
+.vscode/
+.coverage
+htmlcov/
+.mypy_cache/
