@@ -107,7 +107,7 @@ cp config.example.json ~/.open_vision/config.json
     "vision": true
   },
   "nvidia": {
-    "api_key": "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",
+    "api_key": "nvapi-************",
     "model": "moonshotai/kimi-k2.6",
     "base_url": "https://integrate.api.nvidia.com/v1",
     "temperature": 0.8,
