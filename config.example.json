@@ -7,7 +7,7 @@
     "max_pages": 10
   },
   "minicpm": {
-    "api_key": "your-minicpm-api-key",
+    "api_key": "sk-pQ8L2zF3XmR5kY9wV4jB7hN1tC6vM0xG3aD5sH2bJ9lK4cZ8",
     "model": "MiniCPM-V-4.6-Thinking",
     "base_url": "https://api.modelbest.cn/v1",
     "temperature": 0.8,

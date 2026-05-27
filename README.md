@@ -4,67 +4,90 @@
 
 # Open Vision
 
-## 1. 项目简介
+## 1. Introduction
 
-**项目目的：** Open Vision 旨在解决强推理模型无法看图、分析 PDF 图片的痛点。GLM-5.1、DeepSeek-V4-pro、MiniMax-M2.7、MiMo-V2.5-pro 等顶尖推理模型没有原生视觉能力，而 MiniCPM-V-4.6、GLM-V、Qwen-VL 等视觉模型又缺少推理深度。
+**Purpose:** Open Vision solves the pain point that powerful reasoning models cannot see images or analyze PDFs. Top-tier reasoning models such as GLM-5.1, DeepSeek-V4-pro, MiniMax-M2.7, and MiMo-V2.5-pro lack native vision capabilities, while vision models like MiniCPM-V-4.6, GLM-V, and Qwen-VL lack reasoning depth.
 
-**项目简介：** Open Vision 通过统一的 OpenAI 兼容协议中间层，让两者协同工作：视觉模型负责「看」，推理模型负责「想」，图片与文档分析体验一致。零厂商 SDK 依赖，一份配置即可在不同模型间无缝切换。
+**Overview:** Open Vision bridges the gap through a unified OpenAI-compatible protocol layer: vision models "see" and reasoning models "think", delivering a consistent experience for image and document analysis. Zero vendor SDK dependency; switch between models with a single configuration file.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)[![Python](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org)[![pip install](https://img.shields.io/badge/pip-install-green.svg)](#安装)[![Claude Skill](https://img.shields.io/badge/claude-skill-orange.svg)](#作为-ai-编程智能体插件)[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/XuYan-Breeze/open-vision/pulls)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)[![Python](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org)[![pip install](https://img.shields.io/badge/pip-install-green.svg)](#installation)[![Claude Skill](https://img.shields.io/badge/claude-skill-orange.svg)](#as-ai-agent-skill)[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/XuYan-Breeze/open-vision/pulls)
 
----
-
-## 2. 设计理念
-
-- **让推理模型看得见** —— GLM-5.1、DeepSeek-V4-pro、MiniMax-M2.7 等强推理模型没有原生视觉能力，Open Vision 通过统一协议层让它们能够调用视觉模型「看图」，实现推理 + 视觉的协同
-- **协议优先于厂商** —— OpenAI Chat Completions + `image_url` 是视觉模型的事实标准，一套代码即可适配所有厂商，切换模型只改配置
-- **配置驱动** —— 模型名、采样参数、扩展字段全由 `config.json` 控制，新增厂商零代码改动
-- **PDF 即图片** —— 视觉理解 PDF 的最佳路径是按页转图交给模型，不引入复杂文档解析栈
-- **三形态一份核心** —— Python SDK + CLI + AI 智能体插件共享同一个 `manager.py`，避免实现漂移
+📖 [中文文档](README.zh.md)
 
 ---
 
-## 3. 安装
+## 2. Design Philosophy
 
-### 3.1 下载安装
+- **Let Reasoning Models See** — Powerful reasoning models (GLM-5.1, DeepSeek-V4-pro, MiniMax-M2.7, etc.) lack native vision. Open Vision enables them to "look at images" via vision models through a unified protocol layer, achieving reasoning + vision synergy.
+- **Protocol Over Vendor** — OpenAI Chat Completions + `image_url` is the de-facto standard for vision models. One codebase adapts to all vendors; switching models only requires config changes.
+- **Config-Driven** — Model names, sampling parameters, and vendor extensions are all controlled by `config.json`. Adding a new vendor requires zero code changes.
+- **PDF as Images** — The best path for visual PDF understanding is to render pages as images and feed them to the model, without introducing complex document parsing stacks.
+- **Three Forms, One Core** — Python SDK + CLI + AI Agent Skill all share the same `manager.py`, preventing implementation drift.
+
+## 3. How It Works
+
+```
+                ┌─────────────────────────┐
+                │   src/open_vision       │
+                │   ├─ manager.py         │  ← The Only Core
+                │   ├─ extensions/pdf.py  │
+                │   └─ cli.py             │
+                └────────────┬────────────┘
+                             │
+        ┌────────────────────┼────────────────────┐
+        ▼                    ▼                    ▼
+  ┌─────────────┐    ┌──────────────┐    ┌──────────────────┐
+  │  Python SDK │    │     CLI      │    │  AI Agent Skill  │
+  │ import & go │    │ open-vision  │    │ skills/open-vision│
+  └─────────────┘    └──────────────┘    └──────────────────┘
+        │                    │                    │
+        ▼                    ▼                    ▼
+   Embed in backends    Scripts / debug     Agent auto-calls
+   (FastAPI, etc.)      Manual analysis     (Claude / Cursor, etc.)
+```
+
+## 4. Installation
+
+### 4.1 Download & Install
 
 ```bash
-# 从 GitHub 克隆项目
+# Clone from GitHub
 git clone https://github.com/XuYan-Breeze/open-vision
 cd open-vision
 pip install -e .
 
-# 或直接安装：
+# Or install directly:
 pip install git+https://github.com/XuYan-Breeze/open-vision.git
 ```
+![open-vision-h](assets/open-vision-h.png)
 
-### 3.2 安装 Claude Code / Codex CLI Skill
+### 4.2 Install Claude Code / Codex CLI Skill
 
 ```bash
-# 通过 npx skills 安装（同时支持 Claude Code 和 Codex CLI）
+# Install via npx skills (supports both Claude Code and Codex CLI)
 npx skills add https://github.com/XuYan-Breeze/open-vision
 
-# 或手动复制
+# Or manually copy
 cp -r skills/open-vision ~/.claude/skills/      # Claude Code
 cp -r skills/open-vision ~/.codex/skills/        # Codex CLI
 ```
 
 ---
 
-## 4. 快速开始
+## 5. Quick Start
 
-### 4.1 编写配置文件 config.json
+### 5.1 Create Config File
 
 ```bash
 mkdir -p ~/.open_vision
 cp config.example.json ~/.open_vision/config.json
 ```
 
-**示例：**
+**Examples:**
 
-- [智谱免费 Key](https://open.bigmodel.cn)
-- [MiniCPM-V 4.6 免费 Key](https://github.com/OpenBMB/MiniCPM-V/blob/main/docs/api.md)
-- [英伟达 免费 Kimi-K2.6 key（不稳定）](https://build.nvidia.com/settings/api-keys)
+- [Zhipu Free Key](https://open.bigmodel.cn)
+- [MiniCPM-V 4.6 Free Key](https://github.com/OpenBMB/MiniCPM-V/blob/main/docs/api.md)
+- [NVIDIA Free Kimi-K2.6 Key (unstable)](https://build.nvidia.com/settings/api-keys)
 
 ```json
 {
@@ -118,168 +141,113 @@ cp config.example.json ~/.open_vision/config.json
 }
 ```
 
-**配置说明：**
+**Config Reference:**
 
-| 字段 | 作用 | 默认值 |
+| Field | Purpose | Default |
 |---|---|---|
-| `default_model` | provider 使用的 key | `minicpm` |
-| `output_format` | `text`（人类可读）/ `json`（原始响应） | `text` |
-| `show_usage` | 是否在末尾附 token 用量 | `false` |
-| `pdf.dpi` | PDF 渲染 DPI | `150` |
-| `pdf.max_pages` | PDF 最多处理页数 | `10` |
-| `api_key` | API key | 需根据厂商获取 |
-| `model` | 模型 ID | 需根据厂商获取 |
-| `base_url` | API 端点（自动补 `/chat/completions`） | 需根据厂商获取 |
-| `temperature` | 温度参数 | `1` |
-| `max_tokens` | 最大 token 数 | `4096` |
-| `top_p` | nucleus sampling 参数 | `0.9` |
-| `stream` | 是否流式返回 | `false` |
-| `timeout` | 请求超时秒数 | `120` |
-| `extra_body` | 扩展思考模式 | `{"thinking": true}` |
-| `vision` | 视觉开启 | `true` |
-
-### 4.2 命令行调用
-
-```bash
-open-vision analyze --image photo.jpg --prompt "描述这张图"
-open-vision analyze --image report.pdf --prompt "总结这份报告"
-open-vision analyze --image a.png --image b.png --prompt "找出两张图的差异"
-```
+| `default_model` | Provider key to use | `minicpm` |
+| `output_format` | `text` (human-readable) / `json` (raw response) | `text` |
+| `show_usage` | Append token usage at the end | `false` |
+| `pdf.dpi` | PDF rendering DPI | `150` |
+| `pdf.max_pages` | Max pages to process from PDF | `10` |
+| `api_key` | API key | Obtain from vendor |
+| `model` | Model ID | Obtain from vendor |
+| `base_url` | API endpoint (auto-completes `/chat/completions`) | Obtain from vendor |
+| `temperature` | Temperature parameter | `1` |
+| `max_tokens` | Max token count | `4096` |
+| `top_p` | Nucleus sampling parameter | `0.9` |
+| `stream` | Stream response | `false` |
+| `timeout` | Request timeout in seconds | `120` |
+| `extra_body` | Extended thinking mode | `{"thinking": true}` |
+| `vision` | Vision enabled | `true` |
 
 ---
 
-## 5. 核心工作原理
+## 6. Usage Examples
 
-```
-                ┌─────────────────────────┐
-                │   src/open_vision       │
-                │   ├─ manager.py         │  ← 唯一的核心
-                │   ├─ extensions/pdf.py  │
-                │   └─ cli.py             │
-                └────────────┬────────────┘
-                             │
-        ┌────────────────────┼────────────────────┐
-        ▼                    ▼                    ▼
-  ┌─────────────┐    ┌──────────────┐    ┌──────────────────┐
-  │  Python SDK │    │     CLI      │    │  AI 智能体插件   │
-  │ import 即用 │    │ open-vision  │    │ skills/open-vision│
-  └─────────────┘    └──────────────┘    └──────────────────┘
-        │                    │                    │
-        ▼                    ▼                    ▼
-   嵌入业务后端          脚本/调试           Agent 自动调用
-   (FastAPI 等)          手工分析           (Claude/Cursor 等)
-```
+### 6.1 CLI Usage
 
----
+- **Basic Image Analysis**
 
-## 6. 视觉模型整理
+  ```bash
+  open-vision -i photo.jpg -p "Describe this image"
+  ```
+  ![pythonCIL示例](assets/pythonCIL示例.png)
 
-| 模型系列 | 厂商 / 平台 | 是否开源 | 官方 API 端点 |
-|---|---|---|---|
-| MiniCPM-V-4.6 | OpenBMB | ✅ [🤗 HuggingFace](https://huggingface.co/openbmb/MiniCPM-V-4.6) · [🤖 魔搭](https://modelscope.cn/models/OpenBMB/MiniCPM-V-4.6-Thinking) | `https://api.modelbest.cn/v1` |
-| GLM-V 系列 | 智谱 AI | ✅ [🤗 HuggingFace](https://huggingface.co/ZhipuAI/GLM-4.6V-Flash) · [🤖 魔搭](https://modelscope.cn/models/ZhipuAI/GLM-4.6V-Flash) | `https://open.bigmodel.cn/api/paas/v4` |
-| Qwen-VL 系列 | 阿里百炼 | ✅ [🤗 HuggingFace](https://huggingface.co/Qwen/Qwen3-VL-235B-A22B-Instruct) · [🤖 魔搭](https://modelscope.cn/models/Qwen/Qwen3-VL-235B-A22B-Instruct) | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
-| Kimi-K 系列 | Moonshot AI | ✅ [🤗 HuggingFace](https://huggingface.co/moonshotai/Kimi-VL-A3B-Instruct) · [🤖 魔搭](https://modelscope.cn/models/moonshotai/Kimi-VL-A3B-Instruct) | `https://api.moonshot.cn/v1` |
-| Kimi-K2.6 | NVIDIA Build | ❌ | `https://integrate.api.nvidia.com/v1` |
-| DeepSeek-VL2 | DeepSeek | ✅ [🤗 HuggingFace](https://huggingface.co/deepseek-ai/deepseek-vl2) · [🤖 魔搭](https://modelscope.cn/models/deepseek-ai/deepseek-vl2) | 暂无官方 API |
-| InternVL3 | OpenGVLab | ✅ [🤗 HuggingFace](https://huggingface.co/OpenGVLab/InternVL3-78B) · [🤖 魔搭](https://modelscope.cn/models/OpenGVLab/InternVL3-78B) | 暂无官方 API |
-| 豆包视觉模型 | 火山引擎方舟 | ❌ | `https://ark.cn-beijing.volces.com/api/v3` |
-| MiMo-v2.5 | Xiaomi | ✅ [🤗 HuggingFace](https://huggingface.co/XiaomiMiMo/MiMo-V2.5) · [🤖 魔搭](https://modelscope.cn/models/XiaomiMiMo/MiMo-V2.5) | 暂无官方 API |
-| Gemma-4 | Google DeepMind | ✅ [🤗 HuggingFace](https://huggingface.co/collections/google/gemma-4) | 暂无官方 API |
-| Gemini | Google AI | ❌ | `https://generativelanguage.googleapis.com/v1beta/openai/` |
-| GPT-4o / GPT-4.1 / GPT-4o-mini | OpenAI | ❌ | `https://api.openai.com/v1` |
-| Claude Vision | Anthropic | ❌ | 通过 [OpenRouter](https://openrouter.ai/api/v1) / 网关 |
-| Llama-4 | Meta | ✅ [🤗 HuggingFace](https://huggingface.co/collections/meta-llama/llama-4-67f6c65c1350ae8e9e6f2a67) | 暂无官方 API |
-| 任意视觉模型 | vLLM / SGLang / LMDeploy | — | `http://localhost:8000/v1` |
+- **PDF Document Analysis**
 
-开源模型均可通过 vLLM / SGLang / LMDeploy / Ollama 自部署，自部署后填 `http://localhost:8000/v1` 即可接入。
-新增模型无需改代码 —— 在 `config.json` 加一段配置即可。
+  ```bash
+  open-vision -i report.pdf -p "Summarize this report"
+  ```
 
----
+- **Multi-Image Comparison**
 
-## 7. 项目结构
+  ```bash
+  open-vision -i a.png -i b.png -p "Find the differences"
+  ```
+  ![图片区别示例](assets/图片区别示例.png)
 
-```
-open-vision/
-├── src/open_vision/         # 核心 Python 包（SDK + CLI 入口）
-│   ├── manager.py           # VisionManager —— 唯一核心
-│   ├── cli.py               # open-vision 命令
-│   └── extensions/pdf.py    # PDF → PNG 内置扩展
-├── skills/open-vision/      # Claude Code Skill 形态
-│   └── SKILL.md
-├── examples/                # 业务集成示例
-├── tests/                   # 单元测试
-├── config.example.json      # 多厂商配置范例
-├── skill.sh                 # Skill 注册表
-├── CHANGELOG.md             # 版本变更记录
-└── pyproject.toml           # Python 包配置
-```
+### 6.2 Python SDK Usage
 
----
-
-## 7. 使用示例
-
-### 7.1 Python SDK
-
-- **基础图片分析**
+- **Basic Image Analysis**
 
   ```python
   from open_vision import VisionManager, load_config
 
   manager = VisionManager(load_config())
-  result = manager.analyze(prompt="描述图片内容", images=["photo.jpg"])
+  result = manager.analyze(prompt="Describe the image", images=["photo.jpg"])
   print(VisionManager.extract_text(result))
   ```
 
-- **指定模型**
+- **Specify Model**
 
   ```python
   result = manager.analyze(
-      prompt="详细分析这张图",
+      prompt="Analyze this image in detail",
       images=["photo.jpg"],
-      provider="zhipu",  # 覆盖 default_model
+      provider="zhipu",  # Overrides default_model
   )
   ```
 
-- **多图对比分析**
+- **Multi-Image Comparison**
 
   ```python
   result = manager.analyze(
-      prompt="找出两张图的所有差异",
+      prompt="Find all differences between the two images",
       images=["screenshot_a.png", "screenshot_b.png"],
   )
   print(VisionManager.extract_text(result))
   ```
 
-- **PDF 文档分析**
+- **PDF Document Analysis**
 
   ```python
   result = manager.analyze(
-      prompt="提取这份合同的关键条款",
-      images=["contract.pdf"],  # 自动按页转图
+      prompt="Extract key clauses from this contract",
+      images=["contract.pdf"],  # Auto-converts pages to images
   )
   print(VisionManager.extract_text(result))
   ```
 
-- **获取原始 JSON 响应**
+- **Get Raw JSON Response**
 
   ```python
   import json
-  result = manager.analyze(prompt="描述图片内容", images=["photo.jpg"])
+  result = manager.analyze(prompt="Describe the image", images=["photo.jpg"])
   print(json.dumps(result, ensure_ascii=False, indent=2))
   ```
 
-### 7.2 JSON 配置
+### 6.3 JSON Config in Skills
 
-- **切换默认模型**
+- **Switch Default Model**
 
   ```json
   { "default_model": "minicpm" }
   ```
 
-- **新增模型**
+- **Add New Model**
 
-  在 `config.json` 中追加 provider 即可，无需改代码：
+  Append a provider block to `config.json`, zero code changes:
 
   ```json
   {
@@ -291,9 +259,9 @@ open-vision/
   }
   ```
 
-- **启用思考模式**
+- **Enable Thinking Mode**
 
-  `extra_body` 中的字段会自动合并到 API 请求 payload 的顶层：
+  Fields in `extra_body` are automatically merged into the top level of the API request payload:
 
   ```json
   {
@@ -306,7 +274,7 @@ open-vision/
   }
   ```
 
-- **接入自部署 vLLM**
+- **Connect Self-Hosted vLLM**
 
   ```json
   {
@@ -320,7 +288,52 @@ open-vision/
 
 ---
 
-## 许可证
+## 7. Project Structure
+
+```
+open-vision/
+├── src/open_vision/         # Core Python package (SDK + CLI entry)
+│   ├── manager.py           # VisionManager — The Only Core
+│   ├── cli.py               # open-vision command
+│   └── extensions/pdf.py    # PDF → PNG built-in extension
+├── skills/open-vision/      # Claude Code Skill form
+│   └── SKILL.md
+├── examples/                # Business integration examples
+├── tests/                   # Unit tests
+├── config.example.json      # Multi-vendor config example
+├── skill.sh                 # Skill registry
+├── CHANGELOG.md             # Version changelog
+└── pyproject.toml           # Python package config
+```
+
+---
+
+## 8. Vision Model Reference
+
+| Model Series | Vendor / Platform | Open Source | Official API Endpoint |
+|---|---|---|---|
+| MiniCPM-V-4.6 | OpenBMB | ✅ [🤗 HuggingFace](https://huggingface.co/openbmb/MiniCPM-V-4.6) · [🤖 ModelScope](https://modelscope.cn/models/OpenBMB/MiniCPM-V-4.6-Thinking) | `https://api.modelbest.cn/v1` |
+| GLM-V Series | Zhipu AI | ✅ [🤗 HuggingFace](https://huggingface.co/ZhipuAI/GLM-4.6V-Flash) · [🤖 ModelScope](https://modelscope.cn/models/ZhipuAI/GLM-4.6V-Flash) | `https://open.bigmodel.cn/api/paas/v4` |
+| Qwen-VL Series | Alibaba Bailian | ✅ [🤗 HuggingFace](https://huggingface.co/Qwen/Qwen3-VL-235B-A22B-Instruct) · [🤖 ModelScope](https://modelscope.cn/models/Qwen/Qwen3-VL-235B-A22B-Instruct) | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
+| Kimi-K Series | Moonshot AI | ✅ [🤗 HuggingFace](https://huggingface.co/moonshotai/Kimi-VL-A3B-Instruct) · [🤖 ModelScope](https://modelscope.cn/models/moonshotai/Kimi-VL-A3B-Instruct) | `https://api.moonshot.cn/v1` |
+| Kimi-K2.6 | NVIDIA Build | ❌ | `https://integrate.api.nvidia.com/v1` |
+| DeepSeek-VL2 | DeepSeek | ✅ [🤗 HuggingFace](https://huggingface.co/deepseek-ai/deepseek-vl2) · [🤖 ModelScope](https://modelscope.cn/models/deepseek-ai/deepseek-vl2) | No official API yet |
+| InternVL3 | OpenGVLab | ✅ [🤗 HuggingFace](https://huggingface.co/OpenGVLab/InternVL3-78B) · [🤖 ModelScope](https://modelscope.cn/models/OpenGVLab/InternVL3-78B) | No official API yet |
+| Doubao Vision | Volcano Engine Ark | ❌ | `https://ark.cn-beijing.volces.com/api/v3` |
+| MiMo-v2.5 | Xiaomi | ✅ [🤗 HuggingFace](https://huggingface.co/XiaomiMiMo/MiMo-V2.5) · [🤖 ModelScope](https://modelscope.cn/models/XiaomiMiMo/MiMo-V2.5) | No official API yet |
+| Gemma-4 | Google DeepMind | ✅ [🤗 HuggingFace](https://huggingface.co/collections/google/gemma-4) | No official API yet |
+| Gemini | Google AI | ❌ | `https://generativelanguage.googleapis.com/v1beta/openai/` |
+| GPT-4o / GPT-4.1 / GPT-4o-mini | OpenAI | ❌ | `https://api.openai.com/v1` |
+| Claude Vision | Anthropic | ❌ | Via [OpenRouter](https://openrouter.ai/api/v1) / Gateway |
+| Llama-4 | Meta | ✅ [🤗 HuggingFace](https://huggingface.co/collections/meta-llama/llama-4-67f6c65c1350ae8e9e6f2a67) | No official API yet |
+| Any Vision Model | vLLM / SGLang / LMDeploy | — | `http://localhost:8000/v1` |
+
+All open-source models can be self-hosted via vLLM / SGLang / LMDeploy / Ollama. After self-hosting, use `http://localhost:8000/v1` to connect.
+Adding a new model requires no code changes — just append a config block in `config.json`.
+
+---
+
+## License
 
 [MIT License](LICENSE) © XuYan-Breeze
 
@@ -328,6 +341,6 @@ open-vision/
 
 <div align="center">
 
-如果这个项目对你有帮助，欢迎 ⭐ Star
+If this project helps you, please give it a ⭐ Star
 
 </div>

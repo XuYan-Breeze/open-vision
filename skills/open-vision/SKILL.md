@@ -14,7 +14,7 @@ homepage: https://github.com/XuYan-Breeze/open-vision
 - **配置驱动，零硬编码** —— 模型名、采样参数、扩展字段全在 `config.json`，源码无默认值
 - **PDF 内置** —— 自动按页转 PNG，走视觉模型理解，无需另装 OCR
 - **三形态一份核心** —— SDK + CLI + Skill 共享同一个 `manager.py`
-- **极简 CLI** —— `--image` / `--prompt` / `--config` 三个参数，行为由配置控制
+- **极简 CLI** —— `-i` / `-p` 两个参数，行为由配置控制，配置默认读取 `~/.open_vision/config.json`
 - **失败要响亮** —— 缺配置立刻报错，不静默兜底
 
 ## 硬规则
@@ -67,19 +67,16 @@ API Key 获取：
 
 ```bash
 # 分析本地图片
-open-vision analyze --image 图片路径 --prompt "描述图片内容"
+open-vision -i 图片路径 -p "描述图片内容"
 
 # 分析网络图片
-open-vision analyze --image https://example.com/image.jpg --prompt "描述图片"
+open-vision -i https://example.com/image.jpg -p "描述图片"
 
 # 多图分析
-open-vision analyze --image img1.jpg --image img2.jpg --prompt "对比差异"
+open-vision -i img1.jpg -i img2.jpg -p "对比差异"
 
 # PDF 文档分析（自动按页转图片）
-open-vision analyze --image document.pdf --prompt "总结这份文档"
-
-# 指定配置文件
-open-vision analyze --image image.jpg --prompt "描述" --config /path/to/config.json
+open-vision -i document.pdf -p "总结这份文档"
 ```
 
 ## Python SDK 调用
